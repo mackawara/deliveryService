@@ -18,6 +18,7 @@ const ownerUrl = (shopId: string) => `/shop/shops/${encodeURIComponent(shopId)}/
 const staffUrl = (shopId: string) =>
   `/admin/food/shops/${encodeURIComponent(shopId)}/ecocash-setup`;
 const tag = (shopId: string) => ({ type: 'EcoCashSetup' as const, id: shopId });
+export const ECOCASH_SETUP_PAGE_SIZE = 100;
 const LIST = { type: 'EcoCashSetup' as const, id: 'LIST' };
 
 export const ecoCashSetupApi = baseApi.injectEndpoints({
@@ -43,11 +44,11 @@ export const ecoCashSetupApi = baseApi.injectEndpoints({
     }),
     listEcoCashSetups: build.query<
       EcoCashSetupSummary[],
-      { scopeKey: string; status?: EcoCashSetupStatus }
+      { scopeKey: string; status?: EcoCashSetupStatus; skip: number }
     >({
-      query: ({ status }) => ({
+      query: ({ status, skip }) => ({
         url: '/admin/food/ecocash-setups',
-        params: { limit: 100, ...(status ? { status } : {}) },
+        params: { limit: ECOCASH_SETUP_PAGE_SIZE, skip, ...(status ? { status } : {}) },
       }),
       transformResponse: (response: { items: EcoCashSetupSummary[] }) => response.items,
       keepUnusedDataFor: 0,

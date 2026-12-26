@@ -90,6 +90,8 @@ export function useFinancialAction<TArgs, TResult>(
             ? 'retryable'
             : 'review'
           : false;
+        // A definite failure can't be retried as is, so don't keep its payload (it may be a PIN).
+        if (!ambiguous) command.current = null;
         setState({
           scope: snapshot.scope,
           pending: false,

@@ -249,7 +249,61 @@ describe('shop owner EcoCash setup', () => {
   });
 });
 
+function staffPage() {
+  return renderRoutes({
+    routes: [
+      {
+        path: '/',
+        element: (
+          <AuthContext.Provider
+            value={{
+              status: 'authenticated',
+              session: {
+                user: { id: 'admin-1', name: 'Admin', maskedPhone: '••••0010' },
+                roles: ['admin'],
+                capabilities: [],
+                townAccess: { allTowns: true, towns: [] },
+                session: window,
+              },
+              signingOut: false,
+              error: undefined,
+              signOut: async () => {},
+              refresh: vi.fn(),
+            }}
+          >
+            <AdminEcoCashSetupsPage />
+          </AuthContext.Provider>
+        ),
+      },
+    ],
+  });
+}
+
 describe('staff EcoCash setup', () => {
+  it('reaches shops beyond the first page', async () => {
+    const user = userEvent.setup();
+    const names = Array.from({ length: 101 }, (_, index) => `Shop number ${index + 1}`);
+    mockServer.use(
+      http.get('/api/v1/admin/food/ecocash-setups', ({ request }) => {
+        const skip = Number(new URL(request.url).searchParams.get('skip'));
+        return HttpResponse.json({
+          items: names.slice(skip, skip + 100).map((shopName) => ({
+            shopId: shopName,
+            shopName,
+            townId: 'town-1',
+            status: 'SUBMITTED',
+            updatedAt: '2026-12-26T10:00:00Z',
+          })),
+        });
+      }),
+    );
+    staffPage();
+    await user.click(await screen.findByRole('button', { name: 'Next page' }));
+    expect(await screen.findByText('Shop number 101')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Previous page' })).toBeEnabled();
+  });
+
   it('opens a shop, saves its API login and keeps no copy of it', async () => {
     const user = userEvent.setup();
     let staff: StaffEcoCashSetup = {
@@ -280,33 +334,7 @@ describe('staff EcoCash setup', () => {
         return HttpResponse.json({ setup: staff });
       }),
     );
-    const { store } = renderRoutes({
-      routes: [
-        {
-          path: '/',
-          element: (
-            <AuthContext.Provider
-              value={{
-                status: 'authenticated',
-                session: {
-                  user: { id: 'admin-1', name: 'Admin', maskedPhone: '••••0010' },
-                  roles: ['admin'],
-                  capabilities: [],
-                  townAccess: { allTowns: true, towns: [] },
-                  session: window,
-                },
-                signingOut: false,
-                error: undefined,
-                signOut: async () => {},
-                refresh: vi.fn(),
-              }}
-            >
-              <AdminEcoCashSetupsPage />
-            </AuthContext.Provider>
-          ),
-        },
-      ],
-    });
+    const { store } = staffPage();
     await user.click(await screen.findByRole('button', { name: /Pizza Inn Hwange/ }));
     await user.click(await screen.findByRole('button', { name: 'Save API login' }));
     const dialog = within(screen.getByRole('dialog'));

@@ -19,6 +19,7 @@ import {
   type StaffEcoCashSetup,
 } from '@/api/dto/ecoCashSetup';
 import {
+  ECOCASH_SETUP_PAGE_SIZE,
   useGetStaffEcoCashSetupQuery,
   useListEcoCashSetupsQuery,
   useRunStaffEcoCashStepMutation,
@@ -245,12 +246,20 @@ export function AdminEcoCashSetupsPage() {
   const { session, signingOut } = useAuth();
   const scopeKey = foodFinanceScopeKey(session);
   const [status, setStatus] = useState<EcoCashSetupStatus | ''>('');
+  const [page, setPage] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const skip = !appConfig.enableShopEcoCashSetup || signingOut || !session;
-  const list = useListEcoCashSetupsQuery({ scopeKey, ...(status ? { status } : {}) }, { skip });
+  const list = useListEcoCashSetupsQuery(
+    { scopeKey, skip: page * ECOCASH_SETUP_PAGE_SIZE, ...(status ? { status } : {}) },
+    { skip },
+  );
   if (!appConfig.enableShopEcoCashSetup) {
     return <Alert severity="info">EcoCash setup is not available yet.</Alert>;
   }
+  const turnTo = (next: number) => {
+    setPage(next);
+    setSelected(null);
+  };
   const items = list.error ? undefined : list.currentData;
   return (
     <Stack spacing={2}>
@@ -264,6 +273,7 @@ export function AdminEcoCashSetupsPage() {
         value={status}
         onChange={(event) => {
           setStatus(event.target.value as EcoCashSetupStatus | '');
+          setPage(0);
           setSelected(null);
         }}
         sx={{ maxWidth: 320 }}
@@ -306,6 +316,19 @@ export function AdminEcoCashSetupsPage() {
               </CardActionArea>
             </Card>
           ))}
+          {page > 0 || items?.length === ECOCASH_SETUP_PAGE_SIZE ? (
+            <Stack direction="row" spacing={1}>
+              <Button disabled={page === 0} onClick={() => turnTo(page - 1)}>
+                Previous page
+              </Button>
+              <Button
+                disabled={items?.length !== ECOCASH_SETUP_PAGE_SIZE}
+                onClick={() => turnTo(page + 1)}
+              >
+                Next page
+              </Button>
+            </Stack>
+          ) : null}
         </Stack>
         {selected ? (
           <SetupDetail key={`${scopeKey}:${selected}`} shopId={selected} scopeKey={scopeKey} />
