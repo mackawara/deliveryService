@@ -59,7 +59,14 @@ export type FoodLedgerEligibility =
 export interface FoodLedgerEntry extends WireDocument, WireVersioned {
   shopId: string;
   townId: string;
-  entryType: 'EARNING' | 'COMMISSION' | 'ADJUSTMENT' | 'PAYOUT' | 'PROVISIONAL_CREDIT';
+  entryType:
+    | 'EARNING'
+    | 'COMMISSION'
+    | 'ADJUSTMENT'
+    | 'PLATFORM_DUE'
+    | 'SHOP_PAYMENT'
+    | 'PAYOUT'
+    | 'PROVISIONAL_CREDIT';
   amountCents: number;
   currency: 'USD';
   sourceKey: string;

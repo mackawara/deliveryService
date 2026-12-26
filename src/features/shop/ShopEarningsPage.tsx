@@ -2,7 +2,7 @@ import { Alert, Button, Chip, MenuItem, Stack, TextField, Typography } from '@mu
 import { useEffect, useRef, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 
-import type { FoodSettlementStatus, OwnerFoodScope } from '@/api/dto/foodFinance';
+import type { FoodLedgerEntry, FoodSettlementStatus, OwnerFoodScope } from '@/api/dto/foodFinance';
 import {
   useGetShopFoodEarningsQuery,
   useLazyExportShopFoodEarningsQuery,
@@ -21,6 +21,12 @@ import {
   financeTime,
   OwnerFinanceBoundary,
 } from './foodFinanceView';
+
+const ENTRY_LABELS: Partial<Record<FoodLedgerEntry['entryType'], string>> = {
+  PROVISIONAL_CREDIT: 'Provisional online food credit',
+  PLATFORM_DUE: 'Delivery and commission owed',
+  SHOP_PAYMENT: 'Paid to the platform',
+};
 
 const protectsData = (error: unknown) =>
   ['forbidden', 'unauthenticated', 'notFound'].includes(
@@ -242,10 +248,7 @@ function ShopEarnings({ scope }: { scope: OwnerFoodScope }) {
           {
             id: 'type',
             header: 'Entry',
-            render: (entry) =>
-              entry.entryType === 'PROVISIONAL_CREDIT'
-                ? 'Provisional online food credit'
-                : entry.entryType,
+            render: (entry) => ENTRY_LABELS[entry.entryType] ?? entry.entryType,
           },
           {
             id: 'amount',

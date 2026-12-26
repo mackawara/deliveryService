@@ -15,6 +15,8 @@ export const TAG_TYPES = [
   'Enquiry',
   'Payment',
   'CashEntry',
+  'Account',
+  'CommissionRate',
   'Refund',
   'Restriction',
   'FraudReport',

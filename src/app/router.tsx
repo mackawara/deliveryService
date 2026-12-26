@@ -12,6 +12,9 @@ import { appConfig } from '@/config';
 import { ADMIN_ONLY, AUDIT_READ, CONFIG_READ, FINANCE_ONLY, OPERATOR_ONLY } from '@/app/navigation';
 import { NotFoundPage } from '@/features/NotFoundPage';
 import { AlertsPage } from '@/features/alerts/AlertsPage';
+import { CommissionRatesPage } from '@/features/accounts/CommissionRatesPage';
+import { DriverAccountPage } from '@/features/accounts/DriverAccountPage';
+import { ReconciliationPage } from '@/features/accounts/ReconciliationPage';
 import { AuditPage } from '@/features/audit/AuditPage';
 import { BookingDetailPage } from '@/features/bookings/BookingDetailPage';
 import { BookingsPage } from '@/features/bookings/BookingsPage';
@@ -215,7 +218,12 @@ export const routes: RouteObject[] = [
 
           {
             element: <RequireAccess requirement={AUDIT_READ} />,
-            children: [{ path: 'audit', element: <AuditPage /> }],
+            children: [
+              { path: 'audit', element: <AuditPage /> },
+              { path: 'finance/reconciliation', element: <ReconciliationPage /> },
+              { path: 'finance/drivers/:driverId', element: <DriverAccountPage /> },
+              { path: 'finance/commission-rates', element: <CommissionRatesPage /> },
+            ],
           },
 
           { path: 'settings/appearance', element: <AppearancePage /> },
