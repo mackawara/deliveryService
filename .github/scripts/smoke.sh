@@ -33,10 +33,16 @@ check() {
 shell_served() {
   [ "$(get "${BASE}/" "${tmp}/index")" = 200 ] || { echo "/ is not 200"; return 1; }
   grep -q '/site/app.js' "${tmp}/index" || { echo "/ is not the public delivery homepage"; return 1; }
-  for path in /signup /driver-signup; do
+  for path in '/login?intent=shop' /driver-signup; do
     [ "$(get "${BASE}${path}" "${tmp}/public")" = 200 ] || { echo "${path} is not 200"; return 1; }
     grep -q '/site/app.js' "${tmp}/public" || { echo "${path} is not a public delivery page"; return 1; }
   done
+  # Shop owners sign up through the one login, so the API sends the old address there.
+  [ "$(get "${BASE}/signup" "${tmp}/public")" = 302 ] || { echo "/signup is not a redirect"; return 1; }
+  case "$(header location)" in
+    '/login?intent=shop' | "${BASE}/login?intent=shop") ;;
+    *) echo "/signup redirects to '$(header location)', not the shop login"; return 1 ;;
+  esac
   [ "$(get "${BASE}/dashboard" "${tmp}/deep")" = 200 ] || { echo "dashboard is not 200"; return 1; }
   grep -qi '<div id="root"' "${tmp}/deep" || { echo "dashboard did not serve the React shell"; return 1; }
   [ "$(get "${BASE}/bookings" "${tmp}/deep")" = 200 ] || { echo "SPA deep link is not 200"; return 1; }
