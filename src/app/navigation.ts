@@ -1,5 +1,6 @@
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import StorefrontIcon from '@mui/icons-material/Storefront';
+import BalanceIcon from '@mui/icons-material/Balance';
 import CampaignIcon from '@mui/icons-material/Campaign';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
@@ -12,6 +13,7 @@ import PaidIcon from '@mui/icons-material/Paid';
 import PaletteIcon from '@mui/icons-material/Palette';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import PeopleIcon from '@mui/icons-material/People';
+import PercentIcon from '@mui/icons-material/Percent';
 import PersonPinIcon from '@mui/icons-material/PersonPin';
 import PriceChangeIcon from '@mui/icons-material/PriceChange';
 import ReplayIcon from '@mui/icons-material/Replay';
@@ -131,6 +133,22 @@ export const NAV_ITEMS: NavItem[] = [
     group: 'operations',
     requirement: OPERATOR_ONLY,
     description: 'Notification failures and payments with an unknown outcome.',
+  },
+  {
+    path: '/finance/reconciliation',
+    label: 'Reconciliation',
+    icon: BalanceIcon,
+    group: 'finance',
+    requirement: AUDIT_READ,
+    description: 'Fees, commission, driver cash and what is owed.',
+  },
+  {
+    path: '/finance/commission-rates',
+    label: 'Commission rates',
+    icon: PercentIcon,
+    group: 'finance',
+    requirement: AUDIT_READ,
+    description: 'What shops pay the platform and what drivers earn.',
   },
   {
     path: '/finance/payments',

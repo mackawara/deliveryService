@@ -579,6 +579,32 @@ export const handlers: HttpHandler[] = [
     return HttpResponse.json(page(fixtures.cashEntries, new URL(request.url)));
   }),
 
+  // -- accounts ------------------------------------------------------------
+  http.get(`${BASE}/admin/reconciliation`, ({ request, cookies }) => {
+    const { searchParams } = new URL(request.url);
+    return (
+      requireSession(cookies) ??
+      HttpResponse.json({
+        ...fixtures.reconciliation,
+        from: searchParams.get('from'),
+        to: searchParams.get('to'),
+      })
+    );
+  }),
+  http.get(
+    `${BASE}/admin/commission-rates`,
+    ({ cookies }) => requireSession(cookies) ?? HttpResponse.json(fixtures.commissionRates),
+  ),
+  http.get(
+    `${BASE}/admin/commission-rates/history`,
+    ({ cookies }) =>
+      requireSession(cookies) ?? HttpResponse.json({ items: fixtures.commissionRateHistory }),
+  ),
+  http.get(
+    `${BASE}/admin/drivers/:id/account`,
+    ({ cookies }) => requireSession(cookies) ?? HttpResponse.json(fixtures.driverAccount),
+  ),
+
   http.get(`${BASE}/admin/refunds`, ({ request, cookies }) => {
     const blocked = requireSession(cookies);
     if (blocked) return blocked;

@@ -5,6 +5,12 @@ import standardTownDefaults from './townDefaults.json';
  * The shapes are typed as the wire DTOs, so a fixture that drifts from the documented
  * contract fails the type check rather than silently teaching the UI a wrong shape.
  */
+import type {
+  CommissionRateChange,
+  CommissionRates,
+  DriverAccount,
+  ReconciliationReport,
+} from '@/api/dto/accounts';
 import type { Actor } from '@/api/dto/common';
 import type { WireBooking, WireAssignment, WireDeliveryEvent, WireQuote } from '@/api/dto/booking';
 import type { WireParcelPreset, WireRateCard, WireTown, WireZone } from '@/api/dto/configuration';
@@ -1043,3 +1049,172 @@ export const MOCK_OTP_CODE = '123456';
 
 /** Snapshot of backend standards, used only by development mocks and tests. */
 export const townDefaults = standardTownDefaults;
+
+// -- accounts ---------------------------------------------------------------
+const HELD_CENTS = 300;
+export const driverAccount: DriverAccount = {
+  driver: { id: 'driver-1', name: 'Blessing Ncube', townId: 'town-hwange' },
+  cash: {
+    driverId: 'driver-1',
+    townId: 'town-hwange',
+    expectedCents: 2300,
+    receivedCents: 1900,
+    differenceCents: -400,
+    unremittedCollectionCents: HELD_CENTS,
+    unresolvedShortfallCents: 100,
+    outstandingCents: HELD_CENTS + 100,
+    overageCents: 0,
+    entries: cashEntries.filter((entry) => entry.entryType === 'COLLECTION'),
+    discrepancies: [],
+  },
+  commission: { earnedCents: 460, adjustmentCents: 0, paidCents: 400, balanceCents: 60 },
+  rateBasisPoints: 2000,
+  entries: [
+    {
+      _id: 'driver-ledger-2',
+      version: 1,
+      createdAt: iso(-1500),
+      updatedAt: iso(-1500),
+      driverId: 'driver-1',
+      entryType: 'COMMISSION',
+      amountCents: 60,
+      occurredAt: iso(-1500),
+      bookingId: 'booking-delivered',
+      waybill: 'HWG-0091',
+      deliveryFeeCents: 300,
+      rate: { basisPoints: 2000 },
+    },
+    {
+      _id: 'driver-ledger-1',
+      version: 1,
+      createdAt: iso(-9000),
+      updatedAt: iso(-9000),
+      driverId: 'driver-1',
+      entryType: 'PAYOUT',
+      amountCents: -400,
+      occurredAt: iso(-9000),
+      method: 'CASH',
+      reference: 'PAY-0007',
+    },
+  ],
+  cashIns: [
+    {
+      id: 'hand-in-1',
+      at: iso(-9000),
+      expectedCents: 2000,
+      receivedCents: 1900,
+      reference: 'OFFICE-0041',
+    },
+  ],
+};
+
+export const commissionRates: CommissionRates = {
+  shops: [
+    {
+      kind: 'SHOP',
+      townId: 'town-hwange',
+      subjectId: 'shop-1',
+      name: 'Coal City Grill',
+      basisPoints: 1500,
+      inherited: false,
+      effectiveFrom: iso(-90000),
+      scheduled: { basisPoints: 1200, effectiveFrom: iso(10000) },
+      version: 1,
+    },
+  ],
+  drivers: [
+    {
+      kind: 'DRIVER',
+      townId: 'town-hwange',
+      name: 'All drivers in Hwange',
+      basisPoints: 2000,
+      inherited: false,
+      effectiveFrom: iso(-90000),
+      scheduled: null,
+      version: 1,
+    },
+    {
+      kind: 'DRIVER',
+      townId: 'town-hwange',
+      subjectId: 'driver-1',
+      name: 'Blessing Ncube',
+      basisPoints: 2000,
+      inherited: true,
+      effectiveFrom: iso(-90000),
+      scheduled: null,
+      version: 0,
+    },
+  ],
+};
+
+export const commissionRateHistory: CommissionRateChange[] = [
+  {
+    _id: 'rate-1',
+    version: 1,
+    createdAt: iso(-90000),
+    updatedAt: iso(-90000),
+    kind: 'DRIVER',
+    townId: 'town-hwange',
+    basisPoints: 2000,
+    previousBasisPoints: null,
+    effectiveFrom: iso(-90000),
+    reason: 'First driver rate',
+    recordedBy: { type: 'ADMIN', id: 'staff-1' },
+    informedCount: 3,
+  },
+];
+
+export const reconciliation: Omit<ReconciliationReport, 'from' | 'to'> = {
+  generatedAt: iso(0),
+  sales: { deliveries: 4, foodCents: 5200, deliveryFeeCents: 1200, totalCents: 6400 },
+  platform: {
+    deliveryFeeCents: 1200,
+    shopCommissionCents: 780,
+    driverCommissionCents: 240,
+    netCents: 1740,
+  },
+  cash: { collectedCents: 2300, handedInCents: 1900 },
+  now: {
+    driversHoldCents: 400,
+    driversOverpaidCents: 0,
+    writtenOffCents: 0,
+    owedToDriversCents: 60,
+    owedToShopsCents: 4420,
+    owedByShopsCents: 0,
+  },
+  drivers: [
+    {
+      driverId: 'driver-1',
+      name: 'Blessing Ncube',
+      townId: 'town-hwange',
+      collectedCents: 2300,
+      handedInCents: 1900,
+      commissionCents: 240,
+      holdingCents: 400,
+      shortCents: 100,
+      oldestCashAt: iso(-1500),
+      owedCommissionCents: 60,
+    },
+  ],
+  shops: [
+    {
+      shopId: 'shop-1',
+      name: 'Coal City Grill',
+      townId: 'town-hwange',
+      salesCents: 5200,
+      commissionCents: 780,
+      owedToShopCents: 4420,
+      owedByShopCents: 0,
+      overLimit: false,
+    },
+  ],
+  exceptions: [
+    {
+      code: 'CASH_NOT_RECORDED',
+      bookingId: 'booking-delivered',
+      waybill: 'HWG-0088',
+      driverId: 'driver-1',
+      amountCents: 300,
+    },
+  ],
+};
