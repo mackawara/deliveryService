@@ -51,9 +51,10 @@ const ENTRY_LABELS: Record<DriverLedgerEntry['entryType'], string> = {
 const kept = (entry: FoodCashEntry) =>
   (entry.amountReceivedCents ?? 0) - (entry.changeGivenCents ?? 0);
 
+/** Null for a negative amount too: each form says in words which way the money goes. */
 const parsedCents = (value: string): number | null => {
   const parsed = parseUsdToCents(value);
-  return parsed.ok ? parsed.cents : null;
+  return parsed.ok && parsed.cents >= 0 ? parsed.cents : null;
 };
 
 interface DialogProps {

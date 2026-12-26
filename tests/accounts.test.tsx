@@ -174,8 +174,12 @@ describe('driver account page', () => {
     await user.click(screen.getByRole('combobox', { name: 'Change' }));
     await user.click(await screen.findByRole('option', { name: 'Take off what we owe' }));
     const dialog = within(screen.getByRole('dialog'));
-    await user.type(dialog.getByLabelText(/Amount/), '0.20');
     await user.type(dialog.getByLabelText(/Reason/), 'Counted twice');
+    // A minus sign would silently reverse the chosen direction.
+    await user.type(dialog.getByLabelText(/Amount/), '-0.20');
+    expect(dialog.getByRole('button', { name: 'Record correction' })).toBeDisabled();
+    await user.clear(dialog.getByLabelText(/Amount/));
+    await user.type(dialog.getByLabelText(/Amount/), '0.20');
     await user.click(dialog.getByRole('button', { name: 'Record correction' }));
     await waitFor(() => expect(sent).toHaveLength(1));
     expect(sent[0]!.body).toEqual({ amountCents: -20, reason: 'Counted twice' });
