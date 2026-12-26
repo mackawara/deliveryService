@@ -39,6 +39,7 @@ function branchSection(path: string): string {
   if (path.includes('/payout-details')) return 'payout-details';
   if (path.includes('/earnings') || path.includes('/settlements')) return 'earnings';
   if (path.includes('/orders')) return 'orders';
+  if (path.includes('/ecocash')) return 'ecocash';
   if (path.includes('/profile')) return 'profile';
   return 'catalogue';
 }
@@ -73,6 +74,15 @@ function ShopNavigation({ shopId, close }: { shopId?: string; close?: () => void
                 label: 'Payout details',
                 path: `/shop/${shopId}/payout-details`,
                 icon: <AccountCircleIcon fontSize="small" />,
+              },
+            ]
+          : []),
+        ...(appConfig.enableShopEcoCashSetup
+          ? [
+              {
+                label: 'EcoCash',
+                path: `/shop/${shopId}/ecocash`,
+                icon: <PaymentsIcon fontSize="small" />,
               },
             ]
           : []),

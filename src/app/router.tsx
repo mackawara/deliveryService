@@ -43,6 +43,8 @@ import { ShopProfilePage } from '@/features/shop/ShopProfilePage';
 import { ShopSetupPage } from '@/features/shop/ShopSetupPage';
 import { ShopOrdersPage, ShopOrdersEntry } from '@/features/shop/ShopOrdersPage';
 import { ShopShell } from '@/features/shop/ShopShell';
+import { AdminEcoCashSetupsPage } from '@/features/shop/AdminEcoCashSetupsPage';
+import { ShopEcoCashPage } from '@/features/shop/ShopEcoCashPage';
 import { ShopEarningsPage } from '@/features/shop/ShopEarningsPage';
 import { ShopPayoutDetailsPage } from '@/features/shop/ShopPayoutDetailsPage';
 import { ShopSettlementPage } from '@/features/shop/ShopSettlementPage';
@@ -142,6 +144,7 @@ export const routes: RouteObject[] = [
               { path: 'shop/:shopId/orders/:orderId', element: <ShopOrdersPage /> },
               { path: 'shop/setup', element: <ShopSetupPage /> },
               { path: 'shop/:shopId/profile', element: <ShopProfilePage /> },
+              { path: 'shop/:shopId/ecocash', element: <ShopEcoCashPage /> },
               { path: 'shop/:shopId/catalogue', element: <ShopCataloguePage /> },
             ],
           },
@@ -198,6 +201,7 @@ export const routes: RouteObject[] = [
               { path: 'restrictions', element: <RestrictionsPage /> },
               { path: 'restrictions/:id', element: <RestrictionDetailPage /> },
               { path: 'admin/food/shops', element: <AdminShopsPage /> },
+              { path: 'admin/food/ecocash', element: <AdminEcoCashSetupsPage /> },
             ],
           },
 

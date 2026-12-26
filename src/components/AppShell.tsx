@@ -57,7 +57,8 @@ function visibleItems(session: StaffSession | null, group: NavGroup): NavItem[] 
     (item) =>
       item.group === group &&
       meetsRequirement(session, item.requirement) &&
-      (item.feature !== 'foodSettlements' || appConfig.enableFoodSettlements),
+      (item.feature !== 'foodSettlements' || appConfig.enableFoodSettlements) &&
+      (item.feature !== 'shopEcoCashSetup' || appConfig.enableShopEcoCashSetup),
   );
 }
 

@@ -32,7 +32,7 @@ export interface NavItem {
   icon: SvgIconComponent;
   group: NavGroup;
   requirement?: AccessRequirement;
-  feature?: 'foodSettlements';
+  feature?: 'foodSettlements' | 'shopEcoCashSetup';
   /** Short description used as a tooltip and on the overview cards. */
   description: string;
 }
@@ -171,6 +171,15 @@ export const NAV_ITEMS: NavItem[] = [
     group: 'administration',
     requirement: ADMIN_ONLY,
     description: 'Review shop onboarding, pilot claims and commercial terms.',
+  },
+  {
+    path: '/admin/food/ecocash',
+    label: 'Shop EcoCash',
+    icon: PaymentsIcon,
+    group: 'administration',
+    requirement: ADMIN_ONLY,
+    feature: 'shopEcoCashSetup',
+    description: 'Shops connecting their own EcoCash merchant accounts.',
   },
   {
     path: '/configuration/towns',
