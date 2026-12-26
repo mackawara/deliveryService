@@ -35,6 +35,7 @@ export const TAG_TYPES = [
   'FoodBalance',
   'FoodPayout',
   'FoodCash',
+  'EcoCashSetup',
 ] as const;
 
 export type TagType = (typeof TAG_TYPES)[number];

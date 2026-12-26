@@ -41,6 +41,8 @@ export interface AppConfig {
   enableFoodSettlements: boolean;
   /** Independent, default-off EcoCash panel gate; backend provider readiness remains required. */
   enableFoodEcoCash: boolean;
+  /** Default-off pages where shops connect their own EcoCash account; they never take payments. */
+  enableShopEcoCashSetup: boolean;
 }
 
 export const appConfig: AppConfig = {
@@ -53,6 +55,7 @@ export const appConfig: AppConfig = {
   enableMockApi: readBoolean(import.meta.env.VITE_ENABLE_MOCK_API, false) && import.meta.env.DEV,
   enableFoodSettlements: readBoolean(import.meta.env.VITE_ENABLE_FOOD_SETTLEMENTS, false),
   enableFoodEcoCash: readBoolean(import.meta.env.VITE_ENABLE_FOOD_ECOCASH, false),
+  enableShopEcoCashSetup: readBoolean(import.meta.env.VITE_ENABLE_SHOP_ECOCASH_SETUP, false),
 };
 
 /**
